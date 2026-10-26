@@ -1,4 +1,5 @@
 #!/bin/bash
+go run start.go
 SCRIPT_DIR=$(pwd)
 docker compose up -d --scale app=3
 echo "Введите пароль от рута в бд"
@@ -8,7 +9,7 @@ echo "Введите пароль от нового пользователя д�
 read -s -p "New user password: " NEW_USER_PASSWORD
 echo
 
-sed "s|__USER_PASSWORD__|$NEW_USER_PASSWORD|g" "$SCRIPT_DIR/init.sql" | \ #подставим в запрос что ввел пользователь и отправим в инит скьл для запроса к контейнеру
+sed "s|__USER_PASSWORD__|$NEW_USER_PASSWORD|g" "$SCRIPT_DIR/init.sql" |
     docker exec -i sql mysql -u root -p"$MYSQL_ROOT_PASSWORD"
 
 sudo cp "$SCRIPT_DIR/ewok.service" /etc/systemd/system/
