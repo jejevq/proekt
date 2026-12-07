@@ -5,8 +5,13 @@ import (
     "fmt"
     "html/template"
     "net/http"
-    "os"
     _ "github.com/go-sql-driver/mysql"
+    "context"
+    "log"
+    "os"
+    "os/signal"
+    "syscall"
+    "time"
 )
 
 // Структура для передачи данных в HTML-шаблон
@@ -40,10 +45,31 @@ func main() {
     // Маршруты
     http.HandleFunc("/", indexHandler)      // Главная страница с формой
     http.HandleFunc("/add", addHandler)     // Обработка POST-запроса
+srv := &http.Server{
+    Addr: ":3333",
+}
 
-    // Запуск сервера на порту 3333
+quit := make(chan os.Signal, 1)
+signal.Notify(quit, syscall.SIGTERM, syscall.SIGINT)
+
+go func() {
     fmt.Println("Сервер запущен на http://localhost:3333")
-    panic(http.ListenAndServe(":3333", nil))
+    if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+        log.Fatalf("сервер упал: %v\n", err)
+    }
+}()
+
+<-quit
+log.Println("Получен SIGTERM, закрываю соединения...")
+
+ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+defer cancel()
+
+if err := srv.Shutdown(ctx); err != nil {
+    log.Fatalf("ошибка при остановке: %v\n", err)
+}
+
+log.Println("Сервер остановлен чисто.")
 }
 
 // Главная страница с формой
