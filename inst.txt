@@ -6,7 +6,7 @@ docker compose restart db          # MySQL
 docker compose logs -f --tail=20 app    # только Go-серверы
 docker compose logs -f --tail=20 nginx  # только Nginx
 docker compose logs -f                  # всё сразу
-
+test2
 ПЕРЕЗАПУСК
 
 docker compose build app
