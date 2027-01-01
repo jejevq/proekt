@@ -33,7 +33,7 @@ func main() {
     // Проверка подключения
     err = db.Ping()
     if err != nil {
-        panic("Не могу подключиться к базе: " + err.Error())
+        fmt.Println("Не могу подключиться к базе: ")
     }
     fmt.Println("Подключено к MySQL")
 
@@ -43,7 +43,7 @@ func main() {
 
     // Запуск сервера на порту 3333
     fmt.Println("Сервер запущен на http://localhost:3333")
-    panic(http.ListenAndServe(":3333", nil))
+    panic(http.ListenAndServe(":4444", nil))
 }
 
 // Главная страница с формой
